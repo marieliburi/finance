@@ -1,73 +1,175 @@
-# React + TypeScript + Vite
+# 💰 Finance — Sistema de Gestão Financeira Pessoal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web moderna para controle de receitas, despesas, categorias, metas e relatórios financeiros. Desenvolvida com React + TypeScript, consumindo uma API REST em Java Spring Boot.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Tecnologias Utilizadas
 
-## React Compiler
+| Tecnologia | Função |
+|---|---|
+| React 18 + TypeScript | Framework principal |
+| Vite | Ferramenta de build |
+| React Router DOM | Navegação entre rotas |
+| Axios | Comunicação com a API REST |
+| React Hook Form | Gerenciamento de formulários |
+| Zod | Validação de formulários |
+| Tailwind CSS | Estilização |
+| Recharts | Gráficos e visualizações |
+| React Context API | Gerenciamento de estado |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 📁 Estrutura do Projeto
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src
+├── assets                  # Imagens e arquivos estáticos
+├── components              # Componentes reutilizáveis
+│   ├── Navbar
+│   ├── Sidebar
+│   ├── Header
+│   ├── Card
+│   ├── Table
+│   ├── Modal
+│   └── Loading
+├── pages                   # Páginas da aplicação
+│   ├── Login               # Tela de login e cadastro
+│   ├── Dashboard           # Tela inicial com navegação
+│   ├── Transactions        # CRUD de transações
+│   ├── Categories          # CRUD de categorias
+│   ├── Reports             # Relatórios e gráficos
+│   ├── Goals               # Metas financeiras
+│   └── Profile             # Perfil do usuário
+├── services                # Comunicação com a API
+│   ├── api.ts              # Configuração base do Axios
+│   ├── authService.ts
+│   ├── transactionService.ts
+│   ├── categoryService.ts
+│   └── reportService.ts
+├── routes
+│   └── AppRoutes.tsx       # Definição de todas as rotas
+├── layouts
+│   └── PrivateLayout.tsx   # Layout com Sidebar e Header
+├── hooks                   # Hooks customizados
+├── contexts                # Contextos (autenticação, etc.)
+├── types                   # Tipagens TypeScript
+│   └── auth.ts
+└── utils                   # Funções utilitárias
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## ⚙️ Como Rodar o Projeto
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Pré-requisitos
+
+- Node.js v20 ou superior
+- npm
+
+### Instalação
+
+```bash
+# Clone o repositório
+git clone https://github.com/seu-usuario/finance-app.git
+
+# Entre na pasta do projeto
+cd finance-app
+
+# Instale as dependências
+npm install
+
+# Inicie o servidor de desenvolvimento
+npm run dev
 ```
+
+Acesse em: [http://localhost:5173](http://localhost:5173)
+
+---
+
+## 📦 Dependências
+
+```bash
+npm install react-router-dom axios react-hook-form zod @hookform/resolvers recharts
+npm install -D tailwindcss @tailwindcss/vite
+```
+
+---
+
+## 🗺️ Rotas da Aplicação
+
+| Rota | Página | Acesso |
+|---|---|---|
+| `/` | Login | Público |
+| `/login` | Login | Público |
+| `/register` | Cadastro | Público |
+| `/dashboard` | Tela inicial | Privado |
+| `/transactions` | Transações | Privado |
+| `/categories` | Categorias | Privado |
+| `/reports` | Relatórios | Privado |
+| `/goals` | Metas | Privado |
+| `/profile` | Perfil | Privado |
+
+---
+
+## 🔐 Autenticação
+
+A arquitetura está preparada para autenticação via **JWT**. O fluxo esperado:
+
+```
+Login → Receber Token → Salvar Token → Enviar Bearer Token nas requisições → Acesso às rotas privadas
+```
+
+---
+
+## 🌐 Integração com a API
+
+Toda comunicação com o backend é centralizada em `src/services/api.ts`:
+
+```ts
+import axios from "axios";
+
+export const api = axios.create({
+  baseURL: "http://localhost:8080",
+});
+```
+
+O backend é desenvolvido em **Java Spring Boot** e expõe endpoints REST para todas as funcionalidades.
+
+---
+
+## 📋 Funcionalidades
+
+### ✅ Implementadas
+- [x] Tela de Login com validação
+- [x] Tela de Cadastro com transição animada
+- [x] Layout privado com Sidebar retrátil
+- [x] Header com menu de perfil e logout
+- [x] Dashboard com cards de navegação
+- [x] Tela de Perfil
+- [x] Rotas públicas e privadas
+
+### 🚧 Em Desenvolvimento
+- [ ] CRUD de Categorias
+- [ ] CRUD de Transações
+- [ ] Relatórios com gráficos (Recharts)
+- [ ] Metas financeiras
+- [ ] Integração completa com JWT
+- [ ] Dashboard com dados reais
+
+---
+
+## 📱 Responsividade
+
+O sistema segue a abordagem **Mobile First** e funciona em:
+
+- 📱 Celular
+- 📟 Tablet
+- 💻 Notebook
+- 🖥️ Desktop
+
+---
+
+## 👤 Autor
+
+Desenvolvido como projeto de aprendizado de desenvolvimento Front-end com React + TypeScript.
