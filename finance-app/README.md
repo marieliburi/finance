@@ -1,4 +1,4 @@
-# 💰 Finance — Sistema de Gestão Financeira Pessoal
+# Finance — Sistema de Gestão Financeira Pessoal
 
 Aplicação web moderna para controle de receitas, despesas, categorias, metas e relatórios financeiros. Desenvolvida com React + TypeScript, consumindo uma API REST em Java Spring Boot.
 
