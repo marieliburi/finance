@@ -1,4 +1,8 @@
 import { useNavigate } from "react-router-dom";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, PieChart, Pie, Cell, Legend, LineChart, Line,
+} from "recharts";
 
 const cards = [
   {
@@ -31,7 +35,7 @@ const cards = [
   {
     to: "/reports",
     title: "Relatórios",
-    description: "Visualize gráficos e resumos financeiros",
+    description: "Gere relatórios financeiros em PDF",
     color: "border-amber-100 hover:border-amber-300 hover:bg-amber-50",
     iconBg: "bg-amber-100",
     iconColor: "text-amber-500",
@@ -62,18 +66,57 @@ interface FinancialSummary {
   balance: number | null;
 }
 
-const summary: FinancialSummary = {
-  income: null,
-  expenses: null,
-  balance: null,
-};
+// Futuramente: GET /summary
+const summary: FinancialSummary = { income: null, expenses: null, balance: null };
+
+// Futuramente: GET /reports/monthly
+const mockMonthlySummary = [
+  { month: "Jan", income: 4500, expenses: 1800 },
+  { month: "Fev", income: 4500, expenses: 2100 },
+  { month: "Mar", income: 5200, expenses: 1950 },
+  { month: "Abr", income: 4500, expenses: 2400 },
+  { month: "Mai", income: 4800, expenses: 2200 },
+  { month: "Jun", income: 5300, expenses: 1700 },
+];
+
+// Futuramente: GET /reports/by-category?type=EXPENSE
+const mockExpensesByCategory = [
+  { category: "Alimentação", amount: 850 },
+  { category: "Transporte", amount: 320 },
+  { category: "Saúde", amount: 280 },
+  { category: "Lazer", amount: 150 },
+  { category: "Outros", amount: 100 },
+];
+
+const PIE_COLORS = ["#f87171", "#fbbf24", "#60a5fa", "#a78bfa", "#34d399"];
 
 function formatCurrency(value: number | null): string {
   if (value === null) return "...";
-  return value.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function CustomTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-white border border-gray-100 rounded-xl shadow-lg px-4 py-3 text-sm">
+      <p className="font-semibold text-gray-700 mb-1">{label}</p>
+      {payload.map((p: any) => (
+        <p key={p.name} style={{ color: p.color }} className="text-xs">
+          {p.name}: {formatCurrency(p.value)}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function CustomPieTooltip({ active, payload }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-white border border-gray-100 rounded-xl shadow-lg px-4 py-3 text-sm">
+      <p className="font-semibold text-gray-700">{payload[0].name}</p>
+      <p className="text-xs text-gray-500">{formatCurrency(payload[0].value)}</p>
+    </div>
+  );
 }
 
 export function Dashboard() {
@@ -108,11 +151,9 @@ export function Dashboard() {
       </div>
 
       {/* Cards financeiros */}
-      <div>
+      <div className="mb-8">
         <h3 className="text-gray-700 font-semibold text-base mb-4">Resumo financeiro</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-
-          {/* Receitas */}
           <div className="bg-white rounded-2xl border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-medium text-gray-500">Receitas</span>
@@ -126,7 +167,6 @@ export function Dashboard() {
             <p className="text-xs text-gray-400 mt-1">Total do mês atual</p>
           </div>
 
-          {/* Despesas */}
           <div className="bg-white rounded-2xl border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-medium text-gray-500">Despesas</span>
@@ -140,7 +180,6 @@ export function Dashboard() {
             <p className="text-xs text-gray-400 mt-1">Total do mês atual</p>
           </div>
 
-          {/* Saldo */}
           <div className="bg-white rounded-2xl border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-medium text-gray-500">Saldo</span>
@@ -153,8 +192,67 @@ export function Dashboard() {
             <p className="text-2xl font-bold text-blue-600">{formatCurrency(summary.balance)}</p>
             <p className="text-xs text-gray-400 mt-1">Receitas menos despesas</p>
           </div>
-
         </div>
+      </div>
+
+      {/* Gráficos */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+
+        {/* Barras — Receitas x Despesas */}
+        <div className="bg-white rounded-2xl border border-gray-100 p-6">
+          <h3 className="text-sm font-semibold text-gray-700 mb-6">Receitas x Despesas</h3>
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={mockMonthlySummary} barCategoryGap="30%">
+              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "12px" }} />
+              <Bar dataKey="income" name="Receitas" fill="#22c55e" radius={[5, 5, 0, 0]} />
+              <Bar dataKey="expenses" name="Despesas" fill="#f87171" radius={[5, 5, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Pizza — Gastos por categoria */}
+        <div className="bg-white rounded-2xl border border-gray-100 p-6">
+          <h3 className="text-sm font-semibold text-gray-700 mb-6">Gastos por categoria</h3>
+          <ResponsiveContainer width="100%" height={240}>
+            <PieChart>
+              <Pie
+                data={mockExpensesByCategory}
+                dataKey="amount"
+                nameKey="category"
+                cx="50%"
+                cy="50%"
+                innerRadius={55}
+                outerRadius={85}
+                paddingAngle={3}
+              >
+                {mockExpensesByCategory.map((_, index) => (
+                  <Cell key={index} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomPieTooltip />} />
+              <Legend wrapperStyle={{ fontSize: "12px" }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+      </div>
+
+      {/* Linha — Evolução do saldo */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <h3 className="text-sm font-semibold text-gray-700 mb-6">Fluxo financeiro mensal</h3>
+        <ResponsiveContainer width="100%" height={220}>
+          <LineChart data={mockMonthlySummary.map((m) => ({ ...m, balance: m.income - m.expenses }))}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+            <Tooltip content={<CustomTooltip />} />
+            <Line type="monotone" dataKey="balance" name="Saldo" stroke="#60a5fa" strokeWidth={2.5} dot={{ r: 4, fill: "#60a5fa" }} activeDot={{ r: 6 }} />
+          </LineChart>
+        </ResponsiveContainer>
       </div>
 
     </div>
